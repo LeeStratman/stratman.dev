@@ -2,7 +2,7 @@
 import { cleanup, render } from "@testing-library/react"
 import { useRef } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { useSkyCanvas } from "@/hooks/use-sky-canvas"
+import { CONTEXT_RESTORE_GRACE_MS, useSkyCanvas } from "@/hooks/use-sky-canvas"
 import { captureException as sentryCaptureException } from "@sentry/tanstackstart-react"
 import type { SkyCanvasRenderer } from "@/hooks/use-sky-canvas"
 
@@ -21,12 +21,14 @@ function fakeRenderer() {
 function SkyHarness(props: {
   renderer: SkyCanvasRenderer
   isReducedMotion?: boolean
+  onContextUnavailable?: () => void
   onReady?: (update: (apply: (r: SkyCanvasRenderer) => void) => void) => void
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const sky = useSkyCanvas(canvasRef, () => props.renderer, {
     feature: "test-sky",
     isReducedMotion: props.isReducedMotion ?? true,
+    onContextUnavailable: props.onContextUnavailable,
   })
   props.onReady?.(sky.update)
   return <canvas ref={canvasRef} />
@@ -168,5 +170,80 @@ describe("useSkyCanvas", () => {
     expect(cancelFrame).toHaveBeenCalled()
     expect(renderer.resize).not.toHaveBeenCalled()
     vi.useRealTimers()
+  })
+
+  it("keeps animating after a frame throws, and reports it once", async () => {
+    const frames: FrameRequestCallback[] = []
+    vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => frames.push(callback))
+    const renderer = fakeRenderer()
+    render(<SkyHarness renderer={renderer} isReducedMotion={false} />)
+    renderer.drawFrame.mockImplementation(() => {
+      throw new Error("bad frame")
+    })
+
+    frames[0](16)
+    frames[1](32)
+    renderer.drawFrame.mockReset()
+    frames[2](48)
+
+    expect(renderer.drawFrame).toHaveBeenCalledOnce()
+    await vi.waitFor(() => expect(captureException).toHaveBeenCalledOnce())
+    expect(captureException.mock.calls[0][1]).toMatchObject({ extra: { reason: "frame-exception" } })
+  })
+
+  describe("when the browser takes the context away", () => {
+    beforeEach(() => void vi.useFakeTimers())
+    afterEach(() => void vi.useRealTimers())
+
+    function renderSky() {
+      const renderer = fakeRenderer()
+      const onContextUnavailable = vi.fn()
+      const { container, unmount } = render(
+        <SkyHarness renderer={renderer} onContextUnavailable={onContextUnavailable} />,
+      )
+      renderer.resize.mockClear()
+      renderer.drawStill.mockClear()
+      return { renderer, onContextUnavailable, unmount, canvas: container.querySelector("canvas")! }
+    }
+
+    it("rebuilds and redraws the sky when the context comes back", () => {
+      const { renderer, onContextUnavailable, canvas } = renderSky()
+
+      canvas.dispatchEvent(new Event("contextlost"))
+      canvas.dispatchEvent(new Event("contextrestored"))
+      vi.advanceTimersByTime(CONTEXT_RESTORE_GRACE_MS)
+
+      expect(renderer.resize).toHaveBeenCalledOnce()
+      expect(renderer.drawStill).toHaveBeenCalledOnce()
+      expect(onContextUnavailable).not.toHaveBeenCalled()
+    })
+
+    it("asks for a new canvas when the context doesn't come back", () => {
+      const { onContextUnavailable, canvas } = renderSky()
+
+      canvas.dispatchEvent(new Event("contextlost"))
+      vi.advanceTimersByTime(CONTEXT_RESTORE_GRACE_MS)
+
+      expect(onContextUnavailable).toHaveBeenCalledOnce()
+    })
+
+    it("asks for a new canvas when the context was already lost at startup", () => {
+      stubCanvasContext({ isContextLost: () => true })
+      const { onContextUnavailable } = renderSky()
+
+      vi.advanceTimersByTime(CONTEXT_RESTORE_GRACE_MS)
+
+      expect(onContextUnavailable).toHaveBeenCalledOnce()
+    })
+
+    it("asks for nothing after unmount", () => {
+      const { onContextUnavailable, canvas, unmount } = renderSky()
+
+      canvas.dispatchEvent(new Event("contextlost"))
+      unmount()
+      vi.advanceTimersByTime(CONTEXT_RESTORE_GRACE_MS)
+
+      expect(onContextUnavailable).not.toHaveBeenCalled()
+    })
   })
 })

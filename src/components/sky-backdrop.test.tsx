@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-import { cleanup, render } from "@testing-library/react"
+import { act, cleanup, render } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { SkyBackdrop } from "@/components/sky-backdrop"
+import { CANVAS_RETRY_MS, SkyBackdrop } from "@/components/sky-backdrop"
+import { fakeContext } from "@/test/fake-sky"
 import { captureException as sentryCaptureException } from "@sentry/tanstackstart-react"
 
 // The backdrop only needs the current path (for the home-page constellation).
@@ -51,5 +52,19 @@ describe("SkyBackdrop", () => {
 
     await vi.waitFor(() => expect(captureException).toHaveBeenCalledOnce())
     expect(captureException.mock.calls[0][1]).toMatchObject({ tags: { feature: "night-sky" } })
+  })
+
+  it("brings the sky back on a new canvas once the browser can draw again", () => {
+    vi.useFakeTimers()
+    const { container } = render(<SkyBackdrop />)
+    const firstCanvas = container.querySelector("canvas")
+    const ctx = fakeContext()
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(ctx as unknown as RenderingContext)
+
+    act(() => void vi.advanceTimersByTime(CANVAS_RETRY_MS))
+
+    expect(container.querySelector("canvas")).not.toBe(firstCanvas)
+    expect(ctx.arc).toHaveBeenCalled()
+    vi.useRealTimers()
   })
 })

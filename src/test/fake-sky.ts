@@ -10,6 +10,7 @@ export function fakeContext() {
   return {
     setTransform: vi.fn(),
     clearRect: vi.fn(),
+    fillRect: vi.fn(),
     beginPath: vi.fn(),
     closePath: vi.fn(),
     arc: vi.fn<(x: number, y: number, radius: number, start: number, end: number) => void>(),
