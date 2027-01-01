@@ -1,0 +1,14 @@
+version: 1
+runsDir: tmp/verification
+failureHint: >
+  Open only the failed stage's log file. typecheck = tsc errors, test = Vitest
+  failures, build = Vite/Nitro production build, lint = ESLint errors.
+stages:
+  - name: typecheck
+    command: pnpm exec tsc --noEmit
+  - name: test
+    command: pnpm exec vitest run --passWithNoTests
+  - name: build
+    command: pnpm build
+  - name: lint
+    command: pnpm lint

@@ -1,0 +1,21 @@
+node_modules
+.DS_Store
+dist
+dist-ssr
+*.local
+.env
+.nitro
+.tanstack
+.wrangler
+.output
+.vercel
+.vinxi
+__unconfig*
+todos.json
+
+# Lattice verification runs
+tmp/verification
+
+# Saved source texts for the originality review (copyrighted; never commit)
+sources/
+tmp/originality

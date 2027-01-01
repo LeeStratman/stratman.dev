@@ -1,0 +1,23 @@
+# The shared bibliography: every source any post cites, listed once.
+# Cite in a post with [@key], [@key, p. 5], or [@a; @b]. The credit checks fail
+# the build when a cited key is missing here, an entry is missing fields its
+# kind needs, or an entry isn't used by any post.
+#
+# kind: article | book | chapter | paper | talk | web
+# Required beyond kind, authors, year, title:
+#   article: container (journal)      book: publisher
+#   chapter: container, publisher     paper: container (venue)
+#   talk: container (event)           web: url, accessed (YYYY-MM-DD)
+#
+# Example:
+# brooks1987:
+#   kind: article
+#   authors:
+#     - { family: Brooks, given: Frederick P. }
+#   year: 1987
+#   title: "No Silver Bullet: Essence and Accidents of Software Engineering"
+#   container: Computer
+#   volume: 20
+#   issue: 4
+#   pages: 10–19
+#   doi: 10.1109/MC.1987.1663532

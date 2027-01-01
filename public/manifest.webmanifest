@@ -1,0 +1,33 @@
+{
+  "name": "Lee Stratman — stratman.dev",
+  "short_name": "stratman.dev",
+  "description": "Software developer building web applications and APIs. Projects, writing, and the Strattyverse playground.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#010208",
+  "theme_color": "#010208",
+  "categories": ["education", "productivity", "developer"],
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
