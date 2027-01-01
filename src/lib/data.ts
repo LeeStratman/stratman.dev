@@ -100,9 +100,10 @@ export const projects: Project[] = [
     challenges:
       "Live sports data changes constantly while most of it barely changes at all. The sync layer separates fast-moving match data from slow-moving reference data so each can be refreshed and cached on its own schedule, and sync health is monitored so stale data is caught before users see it.",
     tech: ["Next.js", "TypeScript", "Turborepo", "Neon Postgres", "Drizzle", "SportMonks API", "TanStack Query", "Sentry"],
+    demo: "https://footystack.com",
+    status: "Live",
     image: "/placeholder.svg",
     tags: ["Next.js", "Monorepo", "Live Data"],
-    status: "In progress",
   },
 ]
 
