@@ -33,6 +33,7 @@ export async function mockCatalog() {
   return {
     ...actual,
     services: fixtureServices,
+    hasGames: true,
     getService: (slug: string) =>
       fixtureServices.find((service) => service.slug === slug),
   }

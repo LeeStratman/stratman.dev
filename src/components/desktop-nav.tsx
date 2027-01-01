@@ -19,6 +19,7 @@ import {
 import type { AppNavItem } from "@/components/header-nav"
 import { hasArticles } from "@/lib/data"
 import { HUB_PATH } from "@/lib/site-hosts"
+import { hasGames } from "@/lib/strattyverse"
 
 const menuLinkClass =
   "flex items-start gap-3 rounded-md p-3 transition-colors hover:bg-accent/50"
@@ -38,7 +39,7 @@ export function DesktopNav() {
           <TopLevelLink to={HUB_PATH} label="Writing" isActive={isWritingActive(pathname)} />
         )}
 
-        {appItems.length > 0 ? (
+        {hasGames && (
           <NavMenuSection
             label="Apps"
             isActive={isActive("/play")}
@@ -59,10 +60,7 @@ export function DesktopNav() {
               </Link>
             </NavigationMenuLink>
           </NavMenuSection>
-        ) : (
-          <TopLevelLink to="/play" label="Play" isActive={isActive("/play")} />
         )}
-
       </NavigationMenuList>
     </NavigationMenu>
   )

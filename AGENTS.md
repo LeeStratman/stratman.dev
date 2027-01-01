@@ -38,6 +38,14 @@ pnpm check:credit     # run the article credit checks alone
 pnpm review:originality <slug>  # compare a post's wording with saved source texts
 ```
 
+## Adding the first game
+
+Visitors see no Play links and no Sign up button until there is a game:
+`hasGames` in `src/lib/strattyverse.ts` turns them on when `services` gets its first
+entry. `/play` and Sign in work either way. New accounts are also switched off in the
+Hexclave project (`allowSignUp` in `hexclave.config.ts`), so turn that on at the same
+time or the Sign up button leads to a dead end.
+
 ## Publishing an article
 
 The Writing section stays hidden until there is an article: `hasArticles` in

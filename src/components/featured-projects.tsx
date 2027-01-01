@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
 import { ProjectLogo } from "@/components/project-logos"
 import { getProjects } from "@/lib/data"
+import { hasGames } from "@/lib/strattyverse"
 import type { ServiceStatus } from "@/lib/strattyverse"
 
 const statusStyles: Record<ServiceStatus, string> = {
@@ -76,15 +77,17 @@ export function FeaturedProjects() {
           ))}
         </div>
 
-        <div className="mt-12 text-center">
-          <Link
-            to="/play"
-            className="inline-flex items-center gap-2 font-mono text-sm text-primary hover:underline"
-          >
-            Play games in the Strattyverse
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
+        {hasGames && (
+          <div className="mt-12 text-center">
+            <Link
+              to="/play"
+              className="inline-flex items-center gap-2 font-mono text-sm text-primary hover:underline"
+            >
+              Play games in the Strattyverse
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+        )}
       </div>
     </section>
   )

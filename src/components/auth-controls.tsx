@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { navTextClass, usePathname } from '@/components/header-nav'
 import { memberProfilePath } from '@/lib/member-profile'
+import { hasGames } from '@/lib/strattyverse'
 
 // useUser() bails out of SSR (suspendIfSsr), so it must sit under a Suspense
 // boundary. The Header renders in the root route, so the auth-dependent UI is
@@ -81,9 +82,11 @@ function DesktopAuthControlsContent() {
       >
         Sign in
       </button>
-      <Button size="sm" className="hidden md:inline-flex" onClick={auth.signUp}>
-        Sign up
-      </Button>
+      {hasGames && (
+        <Button size="sm" className="hidden md:inline-flex" onClick={auth.signUp}>
+          Sign up
+        </Button>
+      )}
     </>
   )
 }
@@ -135,15 +138,17 @@ function MobileAuthControlsContent({ onNavigate }: { onNavigate: () => void }) {
       >
         Sign in
       </button>
-      <Button
-        size="sm"
-        onClick={() => {
-          onNavigate()
-          auth.signUp()
-        }}
-      >
-        Sign up
-      </Button>
+      {hasGames && (
+        <Button
+          size="sm"
+          onClick={() => {
+            onNavigate()
+            auth.signUp()
+          }}
+        >
+          Sign up
+        </Button>
+      )}
     </div>
   )
 }

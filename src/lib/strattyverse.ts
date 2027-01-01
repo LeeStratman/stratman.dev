@@ -21,6 +21,12 @@ export interface Service {
 // they live in the portfolio (src/lib/data.ts), not here.
 export const services: Service[] = []
 
+/**
+ * Whether there is a game to play yet. Until there is, visitors see no links to
+ * Play and no Sign up button; /play and Sign in keep working.
+ */
+export const hasGames: boolean = services.length > 0
+
 export function getService(slug: string) {
   return services.find((service) => service.slug === slug)
 }

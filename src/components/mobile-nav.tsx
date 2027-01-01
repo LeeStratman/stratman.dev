@@ -14,6 +14,7 @@ import {
 import type { AppNavItem } from "@/components/header-nav"
 import { hasArticles } from "@/lib/data"
 import { HUB_PATH } from "@/lib/site-hosts"
+import { hasGames } from "@/lib/strattyverse"
 
 interface MobileNavProps {
   onNavigate: () => void
@@ -35,25 +36,25 @@ export function MobileNav({ onNavigate }: MobileNavProps) {
           )}
         </div>
 
-        <MobileNavSection title={appItems.length > 0 ? "Apps" : "Play"}>
-          {appItems.length > 0 && (
+        {hasGames && (
+          <MobileNavSection title="Apps">
             <div className="grid grid-cols-2 gap-1">
               {appItems.map((item) => (
                 <MobileAppLink key={item.slug} item={item} onNavigate={onNavigate} />
               ))}
             </div>
-          )}
-          <Link
-            to="/play"
-            onClick={onNavigate}
-            className={`mt-1 flex items-center gap-2 rounded-md px-3 py-2 text-sm transition-colors ${mobileNavTextClass(
-              isActive("/play"),
-            )}`}
-          >
-            <Gamepad2 className="h-4 w-4" />
-            Play hub
-          </Link>
-        </MobileNavSection>
+            <Link
+              to="/play"
+              onClick={onNavigate}
+              className={`mt-1 flex items-center gap-2 rounded-md px-3 py-2 text-sm transition-colors ${mobileNavTextClass(
+                isActive("/play"),
+              )}`}
+            >
+              <Gamepad2 className="h-4 w-4" />
+              Play hub
+            </Link>
+          </MobileNavSection>
+        )}
 
         {hasAccountControls(hostKind) && (
           <div className="border-t border-border/40 pt-4">
