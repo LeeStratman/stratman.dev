@@ -38,16 +38,6 @@ function ProjectsPage() {
             <ProjectCard key={project.slug} project={project} />
           ))}
         </div>
-
-        <div className="mt-12 max-w-2xl rounded-xl border border-border/40 bg-card/40 p-5 text-sm leading-relaxed text-muted-foreground backdrop-blur-sm">
-          <span className="font-medium text-foreground">
-            Why isn&apos;t this open source?
-          </span>{" "}
-          It&apos;s not a stance against open source — it&apos;s that this is my
-          journey. I learn the most by building the whole thing myself, mistakes
-          and all. The work is the point, not the repo. Maybe that changes
-          someday.
-        </div>
       </div>
     </main>
   )
